@@ -6,7 +6,7 @@ const path = require("path");
 const { STYLE, ANSWER_ART } = require("../collector/answerArt");
 
 const OUT = path.join(__dirname, "..", "site", "collector", "answers");
-const MODELS = (process.env.OPENAI_IMAGE_MODEL || "gpt-image-1-mini,gpt-image-1,gpt-image-2").split(",").map((m) => m.trim()).filter(Boolean);
+const MODELS = (process.env.OPENAI_IMAGE_MODEL || "gpt-image-2,gpt-image-1,gpt-image-1-mini").split(",").map((m) => m.trim()).filter(Boolean);
 const QUALITY = process.env.ANSWER_IMAGE_QUALITY || "medium";
 
 async function draw(model, prompt) {

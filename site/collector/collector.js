@@ -124,6 +124,8 @@ if (app) {
       qAnswers.hidden = true;
       qHero.hidden = false;
       qHero.querySelector("input[name=title]").focus();
+      setAmbient(null);
+      replayReveal();
       return;
     }
 
@@ -140,13 +142,47 @@ if (app) {
         else picture = `<span class="pic">${a.art}</span>`;
         const chips = a.swatch && a.image ? `<span class="chips">${a.swatch.map((c) => `<i style="background:${c}"></i>`).join("")}</span>` : "";
         const checked = answers[question.id] === a.id;
-        return `<button type="button" class="answer${a.image ? " has-photo" : ""}" role="radio" aria-checked="${checked}" data-id="${a.id}">
+        return `<button type="button" class="answer${a.image ? " has-photo" : ""}" role="radio" aria-checked="${checked}" data-id="${a.id}" data-image="${a.image || ""}" style="--n:${i}">
 ${picture}<span class="label"><kbd>${i + 1}</kbd><span class="text">${escapeHTML(a.label)}</span>${chips}</span><span class="tick" aria-hidden="true"></span></button>`;
       })
       .join("");
     qText.focus({ preventScroll: true });
+    replayReveal();
+    const picked = question.answers.find((a) => a.id === answers[question.id]);
+    setAmbient(picked ? picked.image : null);
     const next = questions[step + 1];
     if (next) next.answers.forEach((a) => a.image && (new Image().src = a.image));
+  }
+
+  // ---------- cinematic backdrop: takes the picture of the answer under the pointer
+  const ambientLayers = document.querySelectorAll(".ambient i");
+  let ambientIndex = 0;
+  let ambientNow = null;
+  function setAmbient(src) {
+    if (!ambientLayers.length || src === ambientNow) return;
+    ambientNow = src;
+    const current = ambientLayers[ambientIndex];
+    ambientIndex = 1 - ambientIndex;
+    const nextLayer = ambientLayers[ambientIndex];
+    current.classList.remove("on");
+    if (src) {
+      nextLayer.style.backgroundImage = `url("${src}")`;
+      nextLayer.classList.add("on");
+    }
+  }
+  qAnswers.addEventListener("pointerover", (event) => {
+    const tile = event.target.closest(".answer");
+    if (tile && tile.dataset.image) setAmbient(tile.dataset.image);
+  });
+  qAnswers.addEventListener("focusin", (event) => {
+    const tile = event.target.closest(".answer");
+    if (tile && tile.dataset.image) setAmbient(tile.dataset.image);
+  });
+
+  function replayReveal() {
+    screens.quiz.classList.remove("enter");
+    void screens.quiz.offsetWidth; // restart the animation
+    screens.quiz.classList.add("enter");
   }
 
   function choose(answerId) {
