@@ -10,6 +10,6 @@
     "files.readonlyInclude": { "site/*.html": true }
   },
   "extensions": {
-    "recommendations": ["ms-python.python", "esbenp.prettier-vscode", "digitalbrainstem.javascript-ejs-support", "mongodb.mongodb-vscode"]
+    "recommendations": ["ms-python.python", "esbenp.prettier-vscode", "digitalbrainstem.javascript-ejs-support"]
   }
 }
