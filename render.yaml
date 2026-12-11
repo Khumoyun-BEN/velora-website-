@@ -1,0 +1,28 @@
+# Render.com sozlamasi: Render'da "New → Blueprint" ni tanlab, shu repozitoriyni ulang.
+services:
+  - type: web
+    name: velora
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: OPENAI_API_KEY
+        sync: false          # Render so'raydi: kalitni o'sha yerga qo'ying
+      - key: OPENAI_TEXT_MODEL
+        value: gpt-4.1-mini
+      - key: OPENAI_IMAGE_MODEL
+        value: gpt-image-2,gpt-image-1,gpt-image-1-mini
+      - key: OPENAI_IMAGE_QUALITY
+        value: medium
+      - key: COLLECTOR_PRICE_KRW
+        value: "120000"
+      - key: COLLECTOR_EDITION_SIZE
+        value: "100"
+      - key: COLLECTOR_LIMIT_PER_HOUR
+        value: "4"
+      - key: MONGO_URL
+        sync: false          # ixtiyoriy: buyurtmalar o'chib ketmasligi uchun MongoDB Atlas manzili
