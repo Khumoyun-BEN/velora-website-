@@ -9,7 +9,7 @@
 //   OPENAI_API_KEY       without it the site uses the demo artwork in demoArt.js
 //   OPENAI_TEXT_MODEL    default gpt-4.1-mini
 //   OPENAI_IMAGE_MODEL   default gpt-image-2,gpt-image-1,gpt-image-1-mini (best first, tried in order)
-//   OPENAI_IMAGE_QUALITY default high (low | medium | high)
+//   OPENAI_IMAGE_QUALITY default medium (low | medium | high; high is sharper but takes 1–2 minutes)
 
 const API = "https://api.openai.com/v1";
 
@@ -122,7 +122,7 @@ async function drawOne(model, prompt) {
     model,
     prompt,
     size: "1024x1536",
-    quality: process.env.OPENAI_IMAGE_QUALITY || "high",
+    quality: process.env.OPENAI_IMAGE_QUALITY || "medium",
     n: 1,
   });
   return Buffer.from(data.data[0].b64_json, "base64");
@@ -131,22 +131,17 @@ async function drawOne(model, prompt) {
 async function drawFour(prompts) {
   let lastError;
   for (const model of imageModels()) {
-    // Try the first picture alone, so an unusable model is found out after one request, not four
-    let first;
-    try {
-      first = await drawOne(model, prompts[0]);
-    } catch (error) {
-      lastError = error;
-      if (modelUnavailable(error)) {
-        console.log(`Collector AI: "${model}" ishlamadi (${error.message}). Keyingi model sinab ko'riladi.`);
-        continue;
-      }
-      throw error;
+    // All four at the same time: about as long as one picture
+    const started = Date.now();
+    const results = await Promise.allSettled(prompts.map((prompt) => drawOne(model, prompt)));
+    const images = results.filter((r) => r.status === "fulfilled").map((r) => r.value);
+    if (images.length) {
+      console.log(`Collector AI: ${images.length} ta rasm "${model}" bilan ${Math.round((Date.now() - started) / 1000)} soniyada chizildi`);
+      return images;
     }
-    console.log(`Collector AI: rasmlar "${model}" bilan chizilmoqda`);
-    // Keep the ones that worked; one refused image should not spoil the others
-    const rest = await Promise.allSettled(prompts.slice(1).map((prompt) => drawOne(model, prompt)));
-    return [first, ...rest.filter((r) => r.status === "fulfilled").map((r) => r.value)];
+    lastError = results[0].reason;
+    if (!modelUnavailable(lastError)) throw lastError;
+    console.log(`Collector AI: "${model}" ishlamadi (${lastError.message}). Keyingi model sinab ko'riladi.`);
   }
   if (lastError && /verif/i.test(lastError.message + " " + lastError.code)) {
     lastError.message += " → platform.openai.com/settings/organization/general sahifasida 'Verify Organization' ni bajaring.";
