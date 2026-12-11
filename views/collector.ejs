@@ -1,0 +1,118 @@
+<!doctype html>
+<!-- COLLECTOR'S EDITION: intro, ten questions, drawing and result on one page. Script: site/collector/collector.js -->
+<html lang="en">
+<head>
+<%- include("partials/head") %>
+<title>Collector's Edition | VELORA</title>
+<meta name="description" content="Answer ten questions and get four original artworks for one numbered VELORA tumbler.">
+</head>
+<body>
+<div id="collector" class="collector" data-screen="intro">
+
+<header class="bar">
+  <a class="mark" href="/index.html" aria-label="Back to VELORA"><svg viewBox="0 0 40 33" aria-hidden="true"><path fill="currentColor" d="M20 31Q2 24 5 8Q19 11 20 31M20 31Q38 24 35 8Q21 11 20 31M20 22Q10 10 20 1Q30 10 20 22"/></svg>VELORA</a>
+  <p class="bar-title">Collector's Edition</p>
+  <ol id="progress" class="progress" role="progressbar" aria-label="Question" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1">
+    <% questions.forEach(function (q) { %><li data-chapter="<%= q.chapter %>"></li><% }) %><li data-chapter="hero"></li>
+  </ol>
+</header>
+
+<!-- ============================== INTRO -->
+<section id="screen-intro" class="intro">
+  <div class="intro-copy">
+    <h1 tabindex="-1" data-focus><span>The</span> <span>Collector's</span> <span>Edition</span></h1>
+    <p class="lede">Ten questions about your character, your taste and the stories you love. From your answers we paint four original artworks for one tumbler. Pick one, and it is printed for you alone.</p>
+    <dl class="facts">
+      <div><dt>Edition</dt><dd><%= editionSize %> numbered pieces</dd></div>
+      <div><dt>Price</dt><dd><%= price %> <small>proposed</small></dd></div>
+      <div><dt>Takes</dt><dd>About three minutes</dd></div>
+    </dl>
+    <% if (nextEdition) { %>
+      <button id="start" class="cta" type="button">Start the ten questions</button>
+    <% } else { %>
+      <p class="sold">All <%= editionSize %> pieces are reserved.</p>
+    <% } %>
+  </div>
+  <div class="intro-art">
+    <div class="intro-tumbler" data-tumbler="" data-number="<%= nextEdition ? 'No. ' + String(nextEdition).padStart(3, '0') : '' %>" data-label="An empty tumbler waiting for your artwork"></div>
+    <p class="plate"><span class="num"><%= nextEdition ? String(nextEdition).padStart(3, '0') : '—' %></span><span>of <%= editionSize %>. The next number could be yours.</span></p>
+  </div>
+</section>
+
+<!-- ============================== QUESTIONS -->
+<section id="screen-quiz" class="quiz" hidden>
+  <aside class="quiz-side">
+    <p class="q-number" aria-hidden="true"><span id="q-number">01</span><small>/10</small></p>
+    <h2 id="q-chapter" class="q-chapter">Character</h2>
+    <p id="q-chapter-intro" class="q-chapter-intro"></p>
+    <button id="q-back" class="ghost" type="button" hidden>Previous question</button>
+  </aside>
+
+  <div class="quiz-main">
+    <h3 id="q-text" class="q-text" tabindex="-1"></h3>
+
+    <div id="q-answers" class="answers" role="radiogroup" aria-labelledby="q-text"></div>
+
+    <form id="q-hero" class="hero-form" hidden novalidate>
+      <fieldset class="medium">
+        <legend>It is from a</legend>
+        <% heroQuestion.media.forEach(function (m, i) { %>
+          <label><input type="radio" name="medium" value="<%= m %>"<%= i === 0 ? ' checked' : '' %>><span><%= m %></span></label>
+        <% }) %>
+      </fieldset>
+      <label class="field"><span>Title</span><input name="title" maxlength="80" autocomplete="off" placeholder="Spirited away, Interstellar, Your name…"></label>
+      <label class="field"><span>Character or scene</span><input name="character" maxlength="120" autocomplete="off" placeholder="A character, or a moment you never forgot"></label>
+      <label class="field"><span>Why it feels like you <small>optional</small></span><textarea name="why" maxlength="300" rows="2" placeholder="One sentence is enough"></textarea></label>
+      <p class="fine">We use your choice for its spirit: the feeling, the story, the kind of person. The artwork is an original VELORA character, never a copy.</p>
+      <p id="hero-error" class="error" role="alert"></p>
+      <button class="cta" type="submit">Paint my four designs</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============================== DRAWING -->
+<section id="screen-drawing" class="drawing" hidden aria-live="polite">
+  <div class="scan" aria-hidden="true">
+    <div data-tumbler="" data-label=""></div>
+    <i class="beam"></i>
+  </div>
+  <div>
+    <h2 tabindex="-1" data-focus>Painting your designs</h2>
+    <ol id="drawing-steps" class="steps">
+      <li>Reading your character</li>
+      <li>Matching your taste and outlook</li>
+      <li>Writing the brief for your hero</li>
+      <li>Painting four artworks</li>
+      <li>Wrapping them around the tumbler</li>
+    </ol>
+    <p class="fine"><%= demo ? 'Preview mode: this takes a few seconds.' : 'This usually takes 30 to 60 seconds.' %></p>
+  </div>
+</section>
+
+<!-- ============================== RESULT -->
+<section id="screen-result" class="result" hidden>
+  <div class="profile">
+    <p class="kicker">Your collector profile</p>
+    <h2 id="r-archetype" tabindex="-1" data-focus></h2>
+    <p id="r-line" class="lede"></p>
+    <ul id="r-scales" class="scales"></ul>
+    <dl id="r-taste" class="taste"></dl>
+  </div>
+
+  <div class="designs-wrap">
+    <h3>Four designs for you <span id="r-title"></span></h3>
+    <p id="r-notice" class="fine"></p>
+    <ul id="r-designs" class="designs" role="radiogroup" aria-label="Choose a design"></ul>
+    <div class="actions">
+      <a id="r-continue" class="cta" href="#"><span>Continue with design 1</span></a>
+      <button id="r-restart" class="ghost" type="button">Answer again</button>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script type="application/json" id="collector-data"><%- JSON.stringify({ chapters, questions, heroQuestion, demo }).replace(/</g, '\\u003c') %></script>
+<script src="/collector/collector.js"></script>
+</body>
+</html>

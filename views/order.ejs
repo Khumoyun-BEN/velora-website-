@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- COLLECTOR'S EDITION: order page for the chosen design. Script: site/collector/collector.js -->
+<html lang="en">
+<head>
+<%- include("partials/head") %>
+<title>Reserve your piece | VELORA Collector's Edition</title>
+<meta name="robots" content="noindex">
+</head>
+<body>
+<div class="collector order-page">
+
+<header class="bar">
+  <a class="mark" href="/index.html" aria-label="Back to VELORA"><svg viewBox="0 0 40 33" aria-hidden="true"><path fill="currentColor" d="M20 31Q2 24 5 8Q19 11 20 31M20 31Q38 24 35 8Q21 11 20 31M20 22Q10 10 20 1Q30 10 20 22"/></svg>VELORA</a>
+  <p class="bar-title">Collector's Edition</p>
+  <a class="ghost small" href="/collector">Start a new design</a>
+</header>
+
+<main class="order">
+  <div class="order-art">
+    <div id="order-tumbler" class="order-tumbler" data-tumbler="<%= image %>" data-number=""></div>
+    <dl class="order-meta">
+      <div><dt>Profile</dt><dd><%= design.profile.archetype %></dd></div>
+      <div><dt>Inspired by</dt><dd><%= design.hero.character %>, <%= design.hero.title %></dd></div>
+      <div><dt>Design</dt><dd><%= choice + 1 %> of <%= design.images.length %></dd></div>
+    </dl>
+  </div>
+
+  <div class="order-copy">
+    <h1>Reserve your piece</h1>
+    <p class="lede">Your artwork is printed on one tumbler only. Its number, out of <%= editionSize %>, is engraved on the lid and set the moment you reserve.</p>
+
+    <form id="order-form" class="order-form" novalidate>
+      <input type="hidden" name="designId" value="<%= design.id %>">
+      <input type="hidden" name="choice" value="<%= choice %>">
+
+      <label class="field"><span>Full name</span><input name="name" required maxlength="80" autocomplete="name"></label>
+      <div class="two">
+        <label class="field"><span>Email</span><input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+        <label class="field"><span>Phone <small>optional</small></span><input name="phone" type="tel" maxlength="30" autocomplete="tel"></label>
+      </div>
+      <label class="field"><span>Delivery address</span><textarea name="address" required rows="2" maxlength="240" autocomplete="street-address"></textarea></label>
+      <label class="field"><span>Engraving near the base <small id="engraving-count">0 / 18</small></span><input name="engraving" maxlength="18" autocomplete="off" placeholder="A name or a date"></label>
+      <label class="field"><span>Card message <small>optional</small></span><textarea name="giftMessage" rows="2" maxlength="200"></textarea></label>
+
+      <div class="total">
+        <p>Collector's Edition tumbler, numbered box and certificate</p>
+        <p class="sum"><%= price %></p>
+      </div>
+      <p id="order-error" class="error" role="alert"></p>
+      <button class="cta" type="submit">Reserve my piece</button>
+      <p class="fine">No payment is taken now. We confirm price and delivery by email before anything is made.</p>
+    </form>
+
+    <div id="order-done" class="done" hidden tabindex="-1">
+      <p class="kicker">Reserved</p>
+      <p class="done-number" id="done-number"></p>
+      <p class="lede">This number now belongs to your design. We will write to <strong id="done-email"></strong> to confirm the details.</p>
+      <a class="ghost" href="/index.html">Back to VELORA</a>
+    </div>
+  </div>
+</main>
+
+</div>
+<script src="/collector/collector.js"></script>
+</body>
+</html>

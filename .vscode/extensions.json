@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint",
+    "digitalbrainstem.javascript-ejs-support",
+    "ecmel.vscode-html-css",
+    "mongodb.mongodb-vscode"
+  ]
+}

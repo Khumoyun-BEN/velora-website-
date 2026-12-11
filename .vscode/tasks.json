@@ -1,0 +1,32 @@
+{
+  // Terminal > Run Task... orqali ochiladi
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // Asosiy: npm run dev — build + server + nodemon + brauzer avtomatik yangilanadi
+      "label": "Dev server (nodemon)",
+      "type": "npm",
+      "script": "dev",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      // Cmd+Shift+B: products.py yoki build.py o'zgarganda sahifalarni qayta yasaydi
+      "label": "Build site",
+      "type": "shell",
+      "command": "python3 build.py",
+      "windows": { "command": "py build.py" },
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      // Faqat Python bilan ko'rish (Node kerak emas): http://localhost:5500
+      "label": "Preview site (Python)",
+      "type": "shell",
+      "command": "python3 -m http.server 5500 --bind 127.0.0.1 --directory site",
+      "windows": { "command": "py -m http.server 5500 --bind 127.0.0.1 --directory site" },
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}

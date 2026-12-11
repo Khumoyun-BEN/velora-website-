@@ -1,0 +1,7 @@
+{
+  "watch": ["server.js", "app.js", "collector", "products.py", "build.py", ".env"],
+  "ext": "js,py,json",
+  "ignore": ["data/*", "generated/*", "site/*"],
+  "exec": "python3 build.py && node server.js",
+  "delay": 300
+}
