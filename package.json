@@ -7,7 +7,8 @@
     "start": "node server.js",
     "dev": "nodemon",
     "build": "python3 build.py",
-    "test": "python3 build.py"
+    "test": "python3 build.py",
+    "answer-images": "node scripts/make-answer-images.js"
   },
   "author": "BEN",
   "license": "ISC",

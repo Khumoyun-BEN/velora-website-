@@ -134,15 +134,19 @@ if (app) {
     qAnswers.innerHTML = question.answers
       .map((a, i) => {
         let picture = "";
-        if (a.swatch) picture = `<span class="pic swatch">${a.swatch.map((c) => `<i style="background:${c}"></i>`).join("")}</span>`;
+        if (a.image) picture = `<span class="pic photo"><img src="${a.image}" alt="" decoding="async"></span>`;
+        else if (a.swatch) picture = `<span class="pic swatch">${a.swatch.map((c) => `<i style="background:${c}"></i>`).join("")}</span>`;
         else if (a.surface) picture = `<span class="pic surface" style="background:${a.surface}"></span>`;
         else picture = `<span class="pic">${a.art}</span>`;
+        const chips = a.swatch && a.image ? `<span class="chips">${a.swatch.map((c) => `<i style="background:${c}"></i>`).join("")}</span>` : "";
         const checked = answers[question.id] === a.id;
-        return `<button type="button" class="answer" role="radio" aria-checked="${checked}" data-id="${a.id}">
-${picture}<span class="label"><kbd>${i + 1}</kbd>${escapeHTML(a.label)}</span></button>`;
+        return `<button type="button" class="answer${a.image ? " has-photo" : ""}" role="radio" aria-checked="${checked}" data-id="${a.id}">
+${picture}<span class="label"><kbd>${i + 1}</kbd><span class="text">${escapeHTML(a.label)}</span>${chips}</span><span class="tick" aria-hidden="true"></span></button>`;
       })
       .join("");
     qText.focus({ preventScroll: true });
+    const next = questions[step + 1];
+    if (next) next.answers.forEach((a) => a.image && (new Image().src = a.image));
   }
 
   function choose(answerId) {
@@ -178,6 +182,7 @@ ${picture}<span class="label"><kbd>${i + 1}</kbd>${escapeHTML(a.label)}</span></
   });
 
   // ---------- start
+  questions[0].answers.forEach((a) => a.image && (new Image().src = a.image));
   document.getElementById("start").addEventListener("click", () => {
     step = 0;
     show("quiz");

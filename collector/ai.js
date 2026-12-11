@@ -8,7 +8,7 @@
 // Settings in .env:
 //   OPENAI_API_KEY       without it the site uses the demo artwork in demoArt.js
 //   OPENAI_TEXT_MODEL    default gpt-4.1-mini
-//   OPENAI_IMAGE_MODEL   default gpt-image-1-mini
+//   OPENAI_IMAGE_MODEL   default gpt-image-1-mini,gpt-image-1,gpt-image-2 (tried in order)
 //   OPENAI_IMAGE_QUALITY default medium (low | medium | high)
 
 const API = "https://api.openai.com/v1";
@@ -87,23 +87,54 @@ No text, no letters, no numbers, no logos, no watermark, no frame, no tumbler or
 }
 
 // ---------------------------------------------------------------- STEP 2: four images
+// OPENAI_IMAGE_MODEL may list several models separated by commas. If the account cannot use one
+// (unknown model, not verified for it), the next one is tried.
+function imageModels() {
+  return (process.env.OPENAI_IMAGE_MODEL || "gpt-image-1-mini,gpt-image-1,gpt-image-2")
+    .split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
+}
+
+const modelUnavailable = (error) =>
+  error.status === 403 || error.status === 404 || /does not exist|must be verified|not have access/i.test(error.message);
+
+async function drawOne(model, prompt) {
+  const data = await callOpenAI("/images/generations", {
+    model,
+    prompt,
+    size: "1024x1536",
+    quality: process.env.OPENAI_IMAGE_QUALITY || "medium",
+    n: 1,
+  });
+  return Buffer.from(data.data[0].b64_json, "base64");
+}
+
 async function drawFour(profile, brief) {
-  const model = process.env.OPENAI_IMAGE_MODEL || "gpt-image-1-mini";
-  const quality = process.env.OPENAI_IMAGE_QUALITY || "medium";
-  const jobs = COMPOSITIONS.map((composition) =>
-    callOpenAI("/images/generations", {
-      model,
-      prompt: imagePrompt(profile, brief, composition),
-      size: "1024x1536",
-      quality,
-      n: 1,
-    }).then((data) => Buffer.from(data.data[0].b64_json, "base64"))
-  );
-  // Keep the ones that worked; one refused image should not spoil the other three
-  const results = await Promise.allSettled(jobs);
-  const images = results.filter((r) => r.status === "fulfilled").map((r) => r.value);
-  if (!images.length) throw results[0].reason;
-  return images;
+  const prompts = COMPOSITIONS.map((composition) => imagePrompt(profile, brief, composition));
+  let lastError;
+  for (const model of imageModels()) {
+    // Try the first picture alone, so an unusable model is found out after one request, not four
+    let first;
+    try {
+      first = await drawOne(model, prompts[0]);
+    } catch (error) {
+      lastError = error;
+      if (modelUnavailable(error)) {
+        console.log(`Collector AI: "${model}" ishlamadi (${error.message}). Keyingi model sinab ko'riladi.`);
+        continue;
+      }
+      throw error;
+    }
+    console.log(`Collector AI: rasmlar "${model}" bilan chizilmoqda`);
+    // Keep the ones that worked; one refused image should not spoil the others
+    const rest = await Promise.allSettled(prompts.slice(1).map((prompt) => drawOne(model, prompt)));
+    return [first, ...rest.filter((r) => r.status === "fulfilled").map((r) => r.value)];
+  }
+  if (lastError && /verif/i.test(lastError.message + " " + lastError.code)) {
+    lastError.message += " → platform.openai.com/settings/organization/general sahifasida 'Verify Organization' ni bajaring.";
+  }
+  throw lastError;
 }
 
 async function generateArtworks(profile, hero) {

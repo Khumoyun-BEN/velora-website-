@@ -4,6 +4,8 @@
 //   GET  /collector/order/:id       order page for the chosen design
 //   POST /api/collector/order       saves the order
 
+const fs = require("fs");
+const path = require("path");
 const express = require("express");
 const { CHAPTERS, QUESTIONS, HERO_QUESTION } = require("./questions");
 const { buildProfile } = require("./profile");
@@ -18,12 +20,20 @@ const LIMIT_PER_HOUR = Number(process.env.COLLECTOR_LIMIT_PER_HOUR || 4); // AI 
 const won = (n) => `₩${n.toLocaleString("en-US")}`;
 
 // Questions without their scores: the browser does not need to see how answers are weighed
-const publicQuestions = QUESTIONS.map(({ id, chapter, text, answers }) => ({
-  id,
-  chapter,
-  text,
-  answers: answers.map(({ id, label, art, swatch, surface }) => ({ id, label, art, swatch, surface })),
-}));
+// Each answer also gets its picture (site/collector/answers/q1-a.webp) once "npm run answer-images" has drawn it
+const ANSWER_DIR = path.join(__dirname, "..", "site", "collector", "answers");
+function publicQuestions() {
+  return QUESTIONS.map(({ id, chapter, text, answers }) => ({
+    id,
+    chapter,
+    text,
+    answers: answers.map(({ id: answerId, label, art, swatch, surface }) => {
+      const file = `${id}-${answerId}.webp`;
+      const image = fs.existsSync(path.join(ANSWER_DIR, file)) ? `/collector/answers/${file}` : null;
+      return { id: answerId, label, art, swatch, surface, image };
+    }),
+  }));
+}
 
 // ---------------------------------------------------------------- simple limit per visitor
 const recent = new Map();
@@ -43,7 +53,7 @@ router.get("/collector", async (req, res) => {
   const edition = await store.nextEditionNumber();
   res.render("collector", {
     chapters: CHAPTERS,
-    questions: publicQuestions,
+    questions: publicQuestions(),
     heroQuestion: HERO_QUESTION,
     demo: !ai.hasKey(),
     price: won(PRICE_KRW),
