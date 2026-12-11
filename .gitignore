@@ -1,7 +1,30 @@
-node_modules
+# ---- GitHub'ga yuklanmaydigan fayllar ----
+
+# Maxfiy sozlamalar (API kalit, MongoDB paroli). .env.example yuklanadi, .env yuklanmaydi
 .env
-__pycache__
+.env.*
+!.env.example
+
+# npm paketlari: "npm install" bilan qayta o'rnatiladi
+node_modules/
+
+# Collector's Edition: buyurtmalar, mijoz ma'lumotlari va AI chizgan rasmlar
+data/
+generated/
+
+# Python vaqtinchalik fayllari
+__pycache__/
+*.pyc
+
+# Loglar
+*.log
+npm-debug.log*
+
+# Tizim va muharrir fayllari
 .DS_Store
+Thumbs.db
+.idea/
+
+# Arxivlar
 *.zip
-data
-generated
+*.rar
